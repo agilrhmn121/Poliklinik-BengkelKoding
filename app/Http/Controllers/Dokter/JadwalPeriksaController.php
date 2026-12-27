@@ -52,7 +52,18 @@ class JadwalPeriksaController extends Controller
 
     public function destroy(string $id)
     {
-        $this->ownedSchedule($id)->delete();
+        $jadwal = $this->ownedSchedule($id);
+
+        $jumlahPendaftaran = $jadwal->daftarPoli()->count();
+
+        if ($jumlahPendaftaran > 0) {
+            return redirect()
+                ->route('jadwal-periksa.index')
+                ->with('error', "Jadwal tidak dapat dihapus karena masih memiliki {$jumlahPendaftaran} pendaftaran pasien.");
+        }
+
+        $jadwal->delete();
+
         return redirect()->route('jadwal-periksa.index')->with('message', 'Jadwal berhasil dihapus.');
     }
 

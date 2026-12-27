@@ -5,6 +5,9 @@ use App\Http\Controllers\Admin\AdminPoliController;
 use App\Http\Controllers\Admin\DokterController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Admin\ObatController;
+use App\Http\Controllers\Admin\RiwayatPendaftaranController;
+use App\Http\Controllers\Admin\ExportController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
@@ -23,6 +26,9 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
     Route::get('/dashboard', function () {
         return redirect()->route(match (auth()->user()->role) {
             'admin' => 'admin.dashboard',
@@ -41,6 +47,13 @@ Route::middleware('auth')->group(function () {
         Route::resource('dokter', DokterController::class)->except(['show']);
         Route::resource('pasien', PasienController::class)->except(['show']);
         Route::resource('obat', ObatController::class)->except(['show']);
+        Route::get('/export/{type}/{format}', [ExportController::class, 'download'])
+            ->where(['type' => 'dokter|pasien|obat', 'format' => 'excel|pdf'])
+            ->name('admin.export');
+        Route::get('/riwayat-pendaftaran', [RiwayatPendaftaranController::class, 'index'])
+            ->name('admin.riwayat-pendaftaran.index');
+        Route::get('/riwayat-pendaftaran/{id}', [RiwayatPendaftaranController::class, 'show'])
+            ->name('admin.riwayat-pendaftaran.show');
     });
 
     Route::get('/dokter/dashboard', function () {

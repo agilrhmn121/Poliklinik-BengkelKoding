@@ -10,15 +10,15 @@
                     Poliklinik
                 </div>
 
-                @if(request()->is('admin*'))
+                @if(request()->is('admin*') || (request()->is('profile') && auth()->user()?->role === 'admin'))
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-400/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">
                     Admin
                 </span>
-                @elseif(request()->is('dokter*'))
+                @elseif(request()->is('dokter*') || (request()->is('profile') && auth()->user()?->role === 'dokter'))
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-purple-400/20 text-purple-300 border border-purple-400/30 px-2 py-0.5 rounded-md">
                     Dokter
                 </span>
-                @elseif(request()->is('pasien*'))
+                @elseif(request()->is('pasien*') || (request()->is('profile') && auth()->user()?->role === 'pasien'))
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">
                     Pasien
                 </span>
@@ -27,16 +27,16 @@
         </div>
     </div>
 
+    @php
+        $baseLink = 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all duration-200';
+        $inactive = 'text-slate-300 hover:bg-white/10 hover:text-white';
+        $active = 'bg-gradient-to-r from-white/20 to-white/5 text-white font-semibold border border-indigo-400 border-2';
+    @endphp
+
     {{-- ================= MENU ================= --}}
     <div class="flex-1 overflow-y-auto px-3 py-4">
-        @php
-            $baseLink = 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all duration-200';
-            $inactive = 'text-slate-300 hover:bg-white/10 hover:text-white';
-            $active = 'bg-gradient-to-r from-white/20 to-white/5 text-white font-semibold border border-indigo-400 border-2';
-        @endphp
-
         {{-- Route-specific menus can be enabled when role routes are added. --}}
-        @if(request()->is('admin*') && Route::has('admin.dashboard'))
+        @if((request()->is('admin*') || (request()->is('profile') && auth()->user()?->role === 'admin')) && Route::has('admin.dashboard'))
             <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3">Menu Admin</p>
             <div class="space-y-1">
                 <a href="{{ route('admin.dashboard') }}" class="{{ $baseLink }} {{ request()->routeIs('admin.dashboard') ? $active : $inactive }}">
@@ -67,10 +67,16 @@
                         Manajemen Obat
                     </a>
                 @endif
+                @if(Route::has('admin.riwayat-pendaftaran.index'))
+                    <a href="{{ route('admin.riwayat-pendaftaran.index') }}" class="{{ $baseLink }} {{ request()->routeIs('admin.riwayat-pendaftaran.*') ? $active : $inactive }}">
+                        <i class="fas fa-clipboard-list w-4 text-center"></i>
+                        Riwayat Pendaftaran
+                    </a>
+                @endif
             </div>
         @endif
 
-        @if(request()->is('pasien*') && Route::has('pasien.dashboard'))
+        @if((request()->is('pasien*') || (request()->is('profile') && auth()->user()?->role === 'pasien')) && Route::has('pasien.dashboard'))
             <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">Menu Pasien</p>
             <div class="space-y-1">
                 <a href="{{ route('pasien.dashboard') }}" class="{{ $baseLink }} {{ request()->routeIs('pasien.dashboard') ? $active : $inactive }}">
@@ -86,7 +92,7 @@
             </div>
         @endif
 
-        @if(request()->is('dokter*') && Route::has('dokter.dashboard'))
+        @if((request()->is('dokter*') || (request()->is('profile') && auth()->user()?->role === 'dokter')) && Route::has('dokter.dashboard'))
             <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">Menu Dokter</p>
             <div class="space-y-1">
                 <a href="{{ route('dokter.dashboard') }}" class="{{ $baseLink }} {{ request()->routeIs('dokter.dashboard') ? $active : $inactive }}">
@@ -120,6 +126,15 @@
             @endif
         @endif
     </div>
+
+    @if(Route::has('profile.edit'))
+        <div class="px-3 pb-2">
+            <a href="{{ route('profile.edit') }}" class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+                <i class="fas fa-user-gear w-4 text-center"></i>
+                Profil & Password
+            </a>
+        </div>
+    @endif
 
     {{-- ================= LOGOUT ================= --}}
     @if(Route::has('logout'))
